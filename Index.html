@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Ergonômica — Meraki House</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep-blue: #0F2044;
+    --gold: #F9B60D;
+    --teal: #A5D6A7;
+    --copper: #D35400;
+    --rose: #E0A899;
+    --lavender: #D1C4E9;
+    --surface: #F7F6F2;
+    --border: #E2DED4;
+    --text: #1A1A18;
+    --text-muted: #6B6860;
+    --green: #388E3C;
+    --amber: #F57F17;
+    --red: #C62828;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .header {
+    background: var(--deep-blue);
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .logo-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: .02em;
+  }
+
+  .logo-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,.45);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--deep-blue);
+    margin-bottom: 6px;
+  }
+
+  .page-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 36px;
+    line-height: 1.5;
+  }
+
+  .input-card {
+    background: var(--deep-blue);
+    border-radius: 16px;
+    padding: 32px 36px;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .input-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: .06;
+  }
+
+  .input-card::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -20px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: var(--teal);
+    opacity: .05;
+  }
+
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 28px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .input-group label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.5);
+    margin-bottom: 10px;
+  }
+
+  .height-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .height-num {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    width: 90px;
+    padding: 10px 12px;
+    text-align: center;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  .height-num:focus {
+    border-color: var(--gold);
+  }
+
+  .height-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: rgba(255,255,255,.4);
+  }
+
+  .height-slider {
+    width: 100%;
+    margin-top: 10px;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(255,255,255,.15);
+    outline: none;
+  }
+
+  .height-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(249,182,13,.2);
+  }
+
+  .radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.1);
+    background: rgba(255,255,255,.04);
+    transition: all .15s;
+  }
+
+  .radio-option:hover { background: rgba(255,255,255,.08); }
+  .radio-option.selected {
+    border-color: var(--gold);
+    background: rgba(249,182,13,.08);
+  }
+
+  .radio-option input { display: none; }
+
+  .radio-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.3);
+    flex-shrink: 0;
+    transition: all .15s;
+  }
+
+  .radio-option.selected .radio-dot {
+    border-color: var(--gold);
+    background: var(--gold);
+  }
+
+  .radio-label {
+    font-size: 12px;
+    color: rgba(255,255,255,.7);
+    flex: 1;
+  }
+
+  .radio-range {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,.3);
+  }
+
+  .context-select {
+    width: 100%;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.4)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+
+  .context-select option { background: var(--deep-blue); }
+
+  .context-select:focus { border-color: var(--gold); }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .results-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--deep-blue);
+  }
+
+  .norma-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    letter-spacing: .08em;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .result-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow .2s;
+  }
+
+  .result-card:hover {
+    box-shadow: 0 4px 20px rgba(15,32,68,.07);
+  }
+
+  .result-card.highlight {
+    border-color: var(--gold);
+    background: #FDFBF2;
+  }
+
+  .result-card.warning {
+    border-color: #FFB300;
+    background: #FFFDE7;
+  }
+
+  .result-card.fixed {
+    border-color: var(--teal);
+    background: #F1F8F1;
+  }
+
+  .result-card-accent {
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    border-radius: 12px 0 0 12px;
+    background: var(--border);
+  }
+
+  .result-card.highlight .result-card-accent { background: var(--gold); }
+  .result-card.warning .result-card-accent { background: #FFB300; }
+  .result-card.fixed .result-card-accent { background: var(--teal); }
+
+  .result-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    padding-left: 10px;
+  }
+
+  .result-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--deep-blue);
+    padding-left: 10px;
+    line-height: 1;
+  }
+
+  .result-value .unit {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-left: 3px;
+  }
+
+  .result-range {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    padding-left: 10px;
+    margin-top: 6px;
+  }
+
+  .result-norma {
+    position: absolute;
+    bottom: 12px; right: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    opacity: .6;
+    letter-spacing: .06em;
+  }
+
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .visual-panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 28px;
+    display: flex;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .silhouette-wrap {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .silhouette-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .measurements-visual {
+    flex: 1;
+  }
+
+  .mvis-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mvis-row:last-child { border-bottom: none; }
+
+  .mvis-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .mvis-bar {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--deep-blue);
+    transition: width .4s cubic-bezier(.16,1,.3,1);
+  }
+
+  .mvis-name {
+    font-size: 12px;
+    color: var(--text);
+    width: 160px;
+    flex-shrink: 0;
+  }
+
+  .mvis-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--deep-blue);
+    width: 60px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .context-results {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+
+  .ctx-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .ctx-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .ctx-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--deep-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .ctx-name {
+    font-size: 12px;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .ctx-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--deep-blue);
+  }
+
+  .footer-notes {
+    background: var(--deep-blue);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .fn-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .fn-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .fn-text {
+    font-size: 11px;
+    color: rgba(255,255,255,.55);
+    line-height: 1.5;
+  }
+
+  .fn-text strong {
+    color: rgba(255,255,255,.8);
+    font-weight: 500;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card, .ctx-row {
+    animation: fadeSlide .3s ease both;
+  }
+
+  @media (max-width: 700px) {
+    .input-grid { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: 1fr 1fr; }
+    .ctx-grid { grid-template-columns: 1fr; }
+    .visual-panel { flex-direction: column; }
+    .header { padding: 20px; }
+    .main { padding: 24px 16px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">
+    <svg class="logo-icon" viewBox="0 0 36 36" fill="none">
+      <path d="M18 4L4 14v18h28V14L18 4z" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M13 32V22h10v10" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M18 4l14 10" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div class="logo-text">Meraki House</div>
+      <div class="logo-sub">Arquitetura &amp; Tecnologia</div>
+    </div>
+  </div>
+  <div class="header-tag">Calculadora Ergonômica Paramétrica</div>
+</div>
+
+<div class="main">
+  <h1 class="page-title">Ergonomia Paramétrica</h1>
+  <p class="page-sub">Insira a altura do usuário para calcular automaticamente todas as medidas ergonômicas baseadas na NBR 9050, NBR 15575 e NR-17.</p>
+
+  <div class="input-card">
+    <div class="input-grid">
+
+      <div class="input-group">
+        <label>Altura do Usuário</label>
+        <div class="height-input-wrap">
+          <input class="height-num" type="number" id="alturaNum" min="120" max="220" value="170">
+          <span class="height-unit">cm</span>
+        </div>
+        <input class="height-slider" type="range" id="alturaSlider" min="120" max="220" value="170">
+        <div style="display:flex;justify-content:space-between;margin-top:6px;">
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.3)">120cm</span>
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.3)">220cm</span>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Biotipo</label>
+        <div class="radio-group">
+          <label class="radio-option" id="opt-baixo">
+            <input type="radio" name="bio" value="baixo">
+            <div class="radio-dot"></div>
+            <span class="radio-label">Baixo</span>
+            <span class="radio-range">até 160cm</span>
+          </label>
+          <label class="radio-option selected" id="opt-medio">
+            <input type="radio" name="bio" value="medio" checked>
+            <div class="radio-dot"></div>
+            <span class="radio-label">Médio</span>
+            <span class="radio-range">161–175cm</span>
+          </label>
+          <label class="radio-option" id="opt-alto">
+            <input type="radio" name="bio" value="alto">
+            <div class="radio-dot"></div>
+            <span class="radio-label">Alto</span>
+            <span class="radio-range">176cm+</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Contexto / Ambiente</label>
+        <select class="context-select" id="contextoSelect">
+          <option value="escritorio">🖥️ Escritório / Home Office</option>
+          <option value="cozinha">🍳 Cozinha / Copa</option>
+          <option value="banheiroAcess">♿ Banheiro Acessível (PcD)</option>
+          <option value="dormitorio">🛏️ Dormitório</option>
+          <option value="atendimento">🪑 Balcão de Atendimento</option>
+        </select>
+        <div style="margin-top:20px;">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" id="pcdCheck" style="accent-color:var(--gold);width:14px;height:14px;">
+            <span style="font-size:12px;color:rgba(255,255,255,.6);">Projetar para PcD (NBR 9050:2020)</span>
+          </label>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="results-header">
+    <h2 class="results-title">Medidas Calculadas</h2>
+    <div class="norma-badge" id="normaBadge">NBR 9050 + NR-17</div>
+  </div>
+
+  <div class="results-grid" id="resultsGrid"></div>
+
+  <div class="visual-panel">
+    <div class="silhouette-wrap">
+      <svg id="silhueta" width="80" viewBox="0 0 80 200" fill="none">
+        <circle cx="40" cy="16" r="12" fill="var(--deep-blue)" opacity=".15"/>
+        <circle cx="40" cy="16" r="10" fill="none" stroke="var(--deep-blue)" stroke-width="1.5"/>
+        <line x1="40" y1="26" x2="40" y2="100" stroke="var(--deep-blue)" stroke-width="1.5"/>
+        <line x1="40" y1="42" x2="16" y2="70" stroke="var(--deep-blue)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="40" y1="42" x2="64" y2="70" stroke="var(--deep-blue)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="40" y1="100" x2="20" y2="155" stroke="var(--deep-blue)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="40" y1="100" x2="60" y2="155" stroke="var(--deep-blue)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="20" y1="155" x2="16" y2="185" stroke="var(--deep-blue)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="60" y1="155" x2="64" y2="185" stroke="var(--deep-blue)" stroke-width="1.5" stroke-linecap="round"/>
+        <line id="cotoveloLine" x1="64" y1="70" x2="76" y2="70" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 2"/>
+        <text id="cotoveloTxt" x="78" y="74" font-family="DM Mono,monospace" font-size="7" fill="var(--copper)" dominant-baseline="middle">cotovelo</text>
+        <line x1="0" y1="185" x2="80" y2="185" stroke="var(--teal)" stroke-width="1" stroke-dasharray="3 2" opacity=".5"/>
+      </svg>
+      <div class="silhouette-label" id="bioLabel">Médio</div>
+      <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--deep-blue)" id="alturaDisplay">170 cm</div>
+    </div>
+
+    <div class="measurements-visual" id="mvisPanel">
+      <div class="section-title">Proporções relativas</div>
+    </div>
+  </div>
+
+  <div class="context-results" id="ctxPanel">
+    <div class="section-title" id="ctxTitle">Medidas específicas — escritório / home office</div>
+    <div class="ctx-grid" id="ctxGrid"></div>
+  </div>
+
+  <div class="footer-notes">
+    <div class="fn-item">
+      <div class="fn-dot"></div>
+      <div class="fn-text"><strong>NBR 9050:2020</strong> — Acessibilidade a edificações, mobiliário, espaços e equipamentos urbanos</div>
+    </div>
+    <div class="fn-item">
+      <div class="fn-dot"></div>
+      <div class="fn-text"><strong>NBR 15575:2013</strong> — Edificações habitacionais — desempenho (pé-direito mínimo 250cm)</div>
+    </div>
+    <div class="fn-item">
+      <div class="fn-dot"></div>
+      <div class="fn-text"><strong>NR-17:2022</strong> — Ergonomia no trabalho (mesas reguláveis 68–80cm, monitor a 50–70cm)</div>
+    </div>
+    <div class="fn-item">
+      <div class="fn-dot"></div>
+      <div class="fn-text">Valores são <strong>referência técnica</strong>. Ajuste conforme necessidades individuais do usuário.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const el = id => document.getElementById(id);
+
+function calc(h, pcd) {
+  const cotovelo = Math.round(h * 0.635);
+  const popliteo  = Math.round(h * 0.255);
+  const bancadaSentado = Math.round(cotovelo * 0.98 - 5);
+  const bancadaPe = cotovelo - 7;
+  const cadeira = popliteo;
+  const monitor = Math.round(h * 0.62);
+  const alcanceBraco = Math.round(h * 0.44);
+  const pedireito = pcd ? 230 : 250;
+  const circulacao = pcd ? 150 : 90;
+  return { cotovelo, popliteo, bancadaSentado, bancadaPe, cadeira, monitor, alcanceBraco, pedireito, circulacao };
+}
+
+function ctxCalc(h, ctx, pcd) {
+  const cot = Math.round(h * 0.635);
+  const pop  = Math.round(h * 0.255);
+  const data = {
+    escritorio: [
+      { icon:'🖥️', name:'Mesa de trabalho', val: Math.round(cot * 0.98 - 5) + ' cm', tip:'NR-17: regulável 68–80cm' },
+      { icon:'💺', name:'Assento da cadeira', val: pop + ' cm', tip:'NR-17: regulável 37–50cm' },
+      { icon:'🖥️', name:'Distância ao monitor', val: Math.round(h * 0.35) + '–' + Math.round(h * 0.40) + ' cm', tip:'NR-17: 50–70cm da face' },
+      { icon:'↔️', name:'Passagem entre mesas', val:'60 cm', tip:'NR-17: mínimo absoluto' },
+      { icon:'📐', name:'Mesa min. profundidade', val:'60 cm', tip:'NR-17: acomodar monitor + documentos' },
+      { icon:'🪟', name:'Pé-direito mínimo', val:'250 cm', tip:'NBR 15575: residencial' },
+    ],
+    cozinha: [
+      { icon:'🍳', name:'Bancada de trabalho', val: (cot - 10) + '–' + (cot - 5) + ' cm', tip:'NBR 9050: 85–90cm padrão' },
+      { icon:'📦', name:'Arm. superior s/ bancada', val: '45–50 cm', tip:'espaço entre bancada e armário' },
+      { icon:'↔️', name:'Circulação entre bancadas', val:'120 cm', tip:'NBR 9050: mínimo cozinha' },
+      { icon:'📏', name:'Profundidade bancada', val:'55–60 cm', tip:'padrão brasileiro' },
+      { icon:'🪟', name:'Pé-direito mínimo', val:'250 cm', tip:'NBR 15575' },
+      { icon:'🔥', name:'Distância fogão/coifa', val:'65–75 cm', tip:'INMETRO / NBR 13103' },
+    ],
+    banheiroAcess: [
+      { icon:'♿', name:'Área de rotação (PcD)', val:'150 × 150 cm', tip:'NBR 9050:2020 item 7.2' },
+      { icon:'🚿', name:'Box mínimo (PcD)', val:'90 × 95 cm', tip:'NBR 9050:2020 item 7.7' },
+      { icon:'🚽', name:'Altura vaso sanitário', val:'43–45 cm', tip:'NBR 9050: assento acessível' },
+      { icon:'🪣', name:'Bancada/lavatório max.', val:'80 cm', tip:'NBR 9050: acessível em cadeira' },
+      { icon:'🔩', name:'Barras de apoio', val:'75–80 cm', tip:'NBR 9050: barras fixas' },
+      { icon:'↔️', name:'Passagem lateral vaso', val:'80 cm', tip:'NBR 9050: acesso cadeira de rodas' },
+    ],
+    dormitorio: [
+      { icon:'🛏️', name:'Passagem lateral cama', val:'60 cm', tip:'NBR 15575: circulação mínima' },
+      { icon:'🪟', name:'Pé-direito mínimo', val:'250 cm', tip:'NBR 15575' },
+      { icon:'👗', name:'Profundidade guarda-roupa', val:'55–60 cm', tip:'cabide padrão 50cm + folga' },
+      { icon:'📐', name:'Área mínima dormitório', val:'9 m²', tip:'NBR 15575: quarto simples' },
+      { icon:'🛏️', name:'Altura cama (colchão)', val:'45–50 cm', tip:'ergonomia: joelho ~90°' },
+      { icon:'🚶', name:'Circulação geral', val:'90 cm', tip:'NBR 9050: fluxo normal' },
+    ],
+    atendimento: [
+      { icon:'🪑', name:'Balcão atendimento em pé', val:'85–95 cm', tip:'NBR 9050: atendimento padrão' },
+      { icon:'♿', name:'Balcão acessível (PcD)', val:'73–80 cm', tip:'NBR 9050:2020 item 9.2' },
+      { icon:'↔️', name:'Circulação atrás balcão', val:'90 cm', tip:'NBR 9050: uso interno' },
+      { icon:'👁️', name:'Linha de visão (olhos)', val: Math.round(h * 0.935) + ' cm', tip:'≈93.5% da altura' },
+      { icon:'🤝', name:'Alcance confortável', val: Math.round(h * 0.44) + ' cm', tip:'em frente ao corpo' },
+      { icon:'📐', name:'Profundidade balcão', val:'45–60 cm', tip:'padrão comercial' },
+    ],
+  };
+  return data[ctx] || data.escritorio;
+}
+
+function biotipo(h) {
+  if (h <= 160) return { label:'Baixo', color:'#3B8BD4' };
+  if (h <= 175) return { label:'Médio', color:'#1D9E75' };
+  return { label:'Alto', color:'#D85A30' };
+}
+
+function render() {
+  const h = parseInt(el('alturaNum').value) || 170;
+  const pcd = el('pcdCheck').checked;
+  const ctx = el('contextoSelect').value;
+  const m = calc(h, pcd);
+  const bio = biotipo(h);
+
+  el('alturaDisplay').textContent = h + ' cm';
+  el('bioLabel').textContent = bio.label;
+
+  // Auto select biotipo radio
+  document.querySelectorAll('.radio-option').forEach(o => o.classList.remove('selected'));
+  if (h <= 160) el('opt-baixo').classList.add('selected');
+  else if (h <= 175) el('opt-medio').classList.add('selected');
+  else el('opt-alto').classList.add('selected');
+
+  // Main results
+  const cards = [
+    { label:'Bancada sentado', val: m.bancadaSentado, unit:'cm', range:'cotovelo −5 a −10cm', norma:'NR-17', cls:'highlight' },
+    { label:'Bancada em pé', val: m.bancadaPe, unit:'cm', range:'cotovelo −5 a −8cm', norma:'NBR 9050', cls:'' },
+    { label:'Assento cadeira', val: m.cadeira, unit:'cm', range:'altura poplítea ×1.0', norma:'NR-17', cls:'highlight' },
+    { label:'Altura cotovelo', val: m.cotovelo, unit:'cm', range:'≈ 63.5% da altura', norma:'referência', cls:'warning' },
+    { label:'Altura poplítea', val: m.popliteo, unit:'cm', range:'≈ 25.5% da altura', norma:'referência', cls:'' },
+    { label:'Circulação mínima', val: pcd ? 150 : 90, unit:'cm', range: pcd ? 'rotação cadeira de rodas':'entre mobiliário', norma:'NBR 9050', cls:'fixed' },
+    { label:'Pé-direito mínimo', val: m.pedireito, unit:'cm', range: pcd ? 'PcD acessível' : 'residencial', norma:'NBR 15575', cls:'fixed' },
+    { label:'Alcance braço', val: m.alcanceBraco, unit:'cm', range:'≈ 44% da altura', norma:'referência', cls:'' },
+    { label:'Monitor / olhos', val: m.monitor, unit:'cm', range:'≈ 62% da altura', norma:'NR-17', cls:'' },
+  ];
+
+  const grid = el('resultsGrid');
+  grid.innerHTML = '';
+  cards.forEach((c,i) => {
+    const d = document.createElement('div');
+    d.className = 'result-card ' + c.cls;
+    d.style.animationDelay = (i * 0.04) + 's';
+    d.innerHTML = `
+      <div class="result-card-accent"></div>
+      <div class="result-label">${c.label}</div>
+      <div class="result-value">${c.val}<span class="unit">${c.unit}</span></div>
+      <div class="result-range">${c.range}</div>
+      <div class="result-norma">${c.norma}</div>`;
+    grid.appendChild(d);
+  });
+
+  // Visual bar panel
+  const bars = [
+    { name:'Altura cotovelo em pé', val:m.cotovelo, max:200, color:' #F9B60D' },
+    { name:'Bancada sentado', val:m.bancadaSentado, max:200, color:'var(--deep-blue)' },
+    { name:'Bancada em pé', val:m.bancadaPe, max:200, color:'var(--deep-blue)' },
+    { name:'Assento da cadeira', val:m.cadeira, max:200, color:'var(--copper)' },
+    { name:'Circulação mínima', val: pcd ? 150 : 90, max:200, color:'var(--teal)' },
+  ];
+
+  const mp = el('mvisPanel');
+  mp.innerHTML = '<div class="section-title">Proporções relativas</div>';
+  bars.forEach(b => {
+    const pct = Math.round((b.val / b.max) * 100);
+    const row = document.createElement('div');
+    row.className = 'mvis-row';
+    row.innerHTML = `
+      <div class="mvis-name">${b.name}</div>
+      <div class="mvis-bar-wrap"><div class="mvis-bar" style="width:${pct}%;background:${b.color}"></div></div>
+      <div class="mvis-val">${b.val} cm</div>`;
+    mp.appendChild(row);
+  });
+
+  // Context panel
+  const ctxTitles = {
+    escritorio:'Escritório / Home Office', cozinha:'Cozinha / Copa',
+    banheiroAcess:'Banheiro Acessível (PcD)', dormitorio:'Dormitório',
+    atendimento:'Balcão de Atendimento'
+  };
+  el('ctxTitle').textContent = 'Medidas específicas — ' + ctxTitles[ctx];
+
+  const ctxData = ctxCalc(h, ctx, pcd);
+  const ctxG = el('ctxGrid');
+  ctxG.innerHTML = '';
+  ctxData.forEach((r,i) => {
+    const row = document.createElement('div');
+    row.className = 'ctx-row';
+    row.style.animationDelay = (i * 0.05) + 's';
+    row.innerHTML = `
+      <div class="ctx-icon">${r.icon}</div>
+      <div>
+        <div class="ctx-name">${r.name}</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">${r.tip}</div>
+      </div>
+      <div class="ctx-val">${r.val}</div>`;
+    ctxG.appendChild(row);
+  });
+
+  // Badge
+  const norms = { escritorio:'NBR 9050 + NR-17', cozinha:'NBR 9050 + NBR 15575',
+    banheiroAcess:'NBR 9050:2020', dormitorio:'NBR 15575', atendimento:'NBR 9050' };
+  el('normaBadge').textContent = norms[ctx] || 'NBR 9050';
+}
+
+// Sync slider ↔ number
+el('alturaSlider').addEventListener('input', e => {
+  el('alturaNum').value = e.target.value;
+  render();
+});
+
+el('alturaNum').addEventListener('input', e => {
+  let v = parseInt(e.target.value);
+  if (v < 120) v = 120;
+  if (v > 220) v = 220;
+  el('alturaSlider').value = v;
+  render();
+});
+
+el('pcdCheck').addEventListener('change', render);
+el('contextoSelect').addEventListener('change', render);
+
+document.querySelectorAll('input[name="bio"]').forEach(r => {
+  r.addEventListener('change', e => {
+    const vals = { baixo:150, medio:168, alto:182 };
+    const v = vals[e.target.value];
+    el('alturaNum').value = v;
+    el('alturaSlider').value = v;
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
